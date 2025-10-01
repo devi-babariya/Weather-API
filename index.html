@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+
+  <!-- Css -->
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: Arial, sans-serif;
+    }
+
+    #app-background {
+      background-image: url('https://t3.ftcdn.net/jpg/06/33/44/28/360_F_633442832_HgwKsgdWmNtvZlGPMY3F7Bd72fq3YFPS.jpg');
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background-image 0.5s ease-in-out;
+    }
+
+    #weather-container {
+      background-color: rgba(255, 255, 255, 0.85);
+      padding: 48px;
+      border-radius: 10px;
+      text-align: center;
+      width: 400px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+
+    }
+
+    h2 {
+      margin-bottom: 2rem;
+    }
+
+    input[type="text"] {
+      padding: 8px;
+      width: 80%;
+      height: 40px;
+      font-size:20px ;
+      margin-bottom: 32px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 13px 20px;
+      border: none;
+      background-color: #007BFF;
+      color: white;
+      font-size: 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    #weather-icon {
+      display: none;
+      width: 100px;
+      height: 100px;
+      margin: 16px auto;
+    }
+
+    #temp-div {
+      font-size: 32px;
+      margin: 8px 0;
+    }
+
+    #weather-info p {
+      margin: 5px 0;
+    }
+  </style>
+
+</head>
+
+
+<!-- html -->
+<body>
+  <div id="app-background">
+    <div id="weather-container">
+      <h2>Weather App</h2>
+      <input type="text" id="city" placeholder="Enter city" />
+      <button onclick="getWeather()">Search</button>
+
+      <img id="weather-icon" alt="Weather Icon" />
+      <div id="temp-div"></div>
+      <div id="weather-info"></div>
+    </div>
+  </div>
+
+
+  <!--Javascript -->
+  <script>
+    function getWeather() {
+      const apiKey = '85588e8c176bd3fcd084bd2e8afec207';
+      const city = document.getElementById('city').value;
+
+      if (!city) {
+        alert('Please enter a city');
+        return;
+      }
+
+     const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`;
+      
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => displayWeather(data))
+        .catch(error => {
+          console.error('Error fetching weather data:', error);
+          alert('Could not fetch weather data. Try again.');
+        });
+    }
+
+    function displayWeather(data) {
+      const tempDiv = document.getElementById('temp-div');
+      const infoDiv = document.getElementById('weather-info');
+      const iconImg = document.getElementById('weather-icon');
+
+
+      const city = data.name;
+      const temp = Math.round(data.main.temp - 273.15);
+      const feelsLike = Math.round(data.main.feels_like - 273.15);
+      const desc = data.weather[0].description;
+      const icon = data.weather[0].icon;
+      const humidity = data.main.humidity;
+      const pressure = data.main.pressure;
+      const wind = data.wind.speed;
+
+      iconImg.src = `https://openweathermap.org/img/wn/${icon}@4x.png`;
+      iconImg.alt = desc;
+      iconImg.style.display = 'block';
+
+      tempDiv.innerHTML = `<p>${temp}°C</p>`;
+      infoDiv.innerHTML = `
+        <p><strong>${city}</strong></p>
+        <p>${desc}</p>
+        <p>Feels Like: ${feelsLike}°C</p>
+        <p>Humidity: ${humidity}%</p>
+        <p>Pressure: ${pressure} hPa</p>
+        <p>Wind Speed: ${wind} m/s</p>
+      `;
+
+      setBackgroundImage(desc);
+    }
+
+    function setBackgroundImage(desc) {
+      const bg = document.getElementById('app-background');
+      let image = '';
+
+      desc = desc.toLowerCase();
+
+      if (desc.includes('cloud')) {
+        image = 'https://images.pexels.com/photos/209831/pexels-photo-209831.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
+      } else if (desc.includes('rain')) {
+        image = 'https://media.istockphoto.com/id/1476189983/photo/summer-rain-raindrops-bad-weather-depression.jpg?s=612x612&w=0&k=20&c=IwJXd2bk5O65aF5XZwoB-WJiFpCIrmbZltgbQTXNNkk=';
+      } else if (desc.includes('clear')) {
+        image = 'https://media.istockphoto.com/id/1188520316/photo/landscape-of-the-clear-sky.jpg?s=612x612&w=0&k=20&c=Vnk6XNgITN9AkTk7KMSdYZG7Olk4rAIvJNpm_nCM7t0=';
+      } else if (desc.includes('snow')) {
+        image = 'https://images.pexels.com/photos/1571442/pexels-photo-1571442.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
+      } else if (desc.includes('storm') || desc.includes('thunder')) {
+        image = 'https://images.pexels.com/photos/1446076/pexels-photo-1446076.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
+      } else {
+        image = 'https://images.pexels.com/photos/1287083/pexels-photo-1287083.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2';
+      }
+
+      bg.style.backgroundImage = `url(${image})`;
+    }
+
+    document.getElementById('city').addEventListener('keyup', function(event) {
+      if (event.key === 'Enter') {
+        getWeather();
+      }
+    });
+
+  </script>
+</body>
+</html>
